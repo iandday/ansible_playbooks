@@ -5,7 +5,8 @@
 # Call with the following variables
 #  certificate_path: path to certificate file
 #  certificate_key_path: path to certificate private key file
-#  certificate_ca_path: path to certificate ca file
+#  certificate_chain_path: path to certificate full chain file
+#  certificate_ca_path: path to certificate CA bundle file
 #  certificate_cn: certificate common name
 #  certificate_san: list of SAN entries
 #  certificate_ip_san: list of IP SAN entries
@@ -14,14 +15,14 @@
   become: true
   stat:
     path: "{{ certificate_path }}"
-  register: dockhand_ssl_cert
+  register: ssl_cert
 
 - name: Read certificate information if it exists
   become: true
   community.crypto.x509_certificate_info:
     path: "{{ certificate_path }}"
   register: cert_info
-  when: dockhand_ssl_cert.stat.exists
+  when: ssl_cert.stat.exists
 
 - name: Request a new certificate from Vault PKI
   community.hashi_vault.vault_pki_generate_certificate:
@@ -36,7 +37,7 @@
     ip_sans: "{{ certificate_ip_san }}"
     alt_names: "{{ certificate_san }}"
   when: >
-    not dockhand_ssl_cert.stat.exists or 
+    not ssl_cert.stat.exists or 
     (cert_info.valid_at.three_weeks_and_five_days is defined and not cert_info.valid_at.three_weeks_and_five_days)
   register: vault_cert_response
   delegate_to: localhost
@@ -64,8 +65,18 @@
 - name: Save the CA Chain to the server
   become: true
   ansible.builtin.copy:
-    content: "{{ vault_cert_response.data.data.issuing_ca }}"
+    content: "{{ vault_cert_response.data.data.certificate }}\n{{ vault_cert_response.data.data.issuing_ca }}"
     dest: "{{ certificate_chain_path }}"
+    mode: "0644"
+    owner: root
+    group: root
+  when: vault_cert_response.changed
+
+- name: Save the CA Bundle to the server
+  become: true
+  ansible.builtin.copy:
+    content: "{{ vault_cert_response.data.data.issuing_ca }}"
+    dest: "{{ certificate_ca_path }}"
     mode: "0644"
     owner: root
     group: root

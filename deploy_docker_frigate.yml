@@ -6,7 +6,7 @@
   hosts: docker_frigate
   gather_facts: true
   roles:
-    - docker
-    - docker_portainer_agent
+    #- docker
+    #- docker_hawser
     - docker_frigate
     #- docker_frigate_lpr
