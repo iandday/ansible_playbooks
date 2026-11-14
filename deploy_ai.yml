@@ -1,0 +1,32 @@
+---
+#
+#
+#
+
+- name: Deploy and configure KVM
+  hosts: brain
+  gather_facts: true
+  # pre_tasks:
+  #   - name: Ensure dependencies are installed
+  #     ansible.builtin.apt:
+  #       name:
+  #         - rocm
+  #         - amd-smi
+  #       state: present
+  #       update_cache: true
+  #     become: true
+
+  #   - name: Add designated users to render and video groups
+  #     ansible.builtin.user:
+  #       name: "{{ item }}"
+  #       groups: "render,video"
+  #       append: true
+  #     loop: "{{ gpu_users }}"
+  #     notify: reboot
+  #     become: true
+
+  roles:
+    #- docker
+    #- docker_hawser
+    #- docker_socket_proxy
+    - docker_ollama

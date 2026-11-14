@@ -15,6 +15,7 @@
     - "{{ docker_ollama_compose_dir }}"
     - "{{ docker_ollama_open_webui_cert_dir }}"
     - "{{ docker_ollama_open_webui_nginx_conf_dir }}"
+    - "{{ docker_ollama_litellm_config_dir }}"
 
 - name: create open webui data directories
   become: true
@@ -39,6 +40,7 @@
   loop:
     - {src: "docker-compose.yml", dest: "{{ docker_ollama_compose_dir }}/docker-compose.yml"}
     - {src: "open-webui-nginx.conf", dest: "{{ docker_ollama_open_webui_nginx_conf_dir }}/open-webui-nginx.conf"}
+    - {src: "litellm-config.yaml", dest: "{{ docker_ollama_litellm_config_dir }}/config.yaml"}
 
 - name: create ssl cert
   include_role:
@@ -47,9 +49,12 @@
   vars:
     certificate_path: "{{ docker_ollama_open_webui_cert_dir }}/{{ docker_ollama_open_webui_ssl_cert_file_name }}"
     certificate_key_path: "{{ docker_ollama_open_webui_cert_dir }}/{{ docker_ollama_open_webui_ssl_cert_key_file_name }}"
-    certificate_chain_path: "{{ docker_ollama_open_webui_cert_dir }}/{{ docker_ollama_open_webui_ssl_cert_ca_file_name }}"
+    certificate_chain_path: "{{ docker_ollama_open_webui_cert_dir }}/{{ docker_ollama_open_webui_ssl_cert_full_chain_file_name }}"
+    certificate_ca_path: "{{ docker_ollama_open_webui_cert_dir }}/{{ docker_ollama_open_webui_ssl_cert_ca_file_name }}"
     certificate_cn: "{{ docker_ollama_open_webui_server_name }}"
     certificate_san:
-      - "{{ inventory_hostname }}.{{ all_ext_domain }}" 
-    certificate_ip_san: 
+      - "{{ inventory_hostname }}.{{ all_ext_domain }}"
+      - "{{ docker_ollama_server_name }}"
+      - "{{ docker_ollama_litellm_server_name }}"
+    certificate_ip_san:
       - "{{ ansible_host }}"

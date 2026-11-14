@@ -82,3 +82,45 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 }
+
+upstream litellm {
+    server litellm:4000;
+    keepalive 32;
+    keepalive_timeout 1800s;
+    keepalive_requests 10000;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name {{ docker_ollama_litellm_server_name }};
+
+    ssl_certificate /etc/nginx/ssl/{{ docker_ollama_open_webui_ssl_cert_file_name }};
+    ssl_certificate_key /etc/nginx/ssl/{{ docker_ollama_open_webui_ssl_cert_key_file_name }};
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    # disable buffering for LLM API endpoints (streaming)
+    location ~ ^/(v1|chat|completions|embeddings|audio) {
+        proxy_pass http://litellm;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+
+        proxy_buffering off;
+        proxy_cache off;
+        chunked_transfer_encoding on;
+        proxy_read_timeout 300s;
+    }
+
+    # keep default buffering for the Admin UI & Login
+    location / {
+        proxy_pass http://litellm;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+    }
+}
