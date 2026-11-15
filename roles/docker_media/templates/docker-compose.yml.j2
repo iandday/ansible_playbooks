@@ -3,7 +3,7 @@
 services:
   gluetun:
     container_name: gluetun
-    image: qmcgaw/gluetun
+    image: qmcgaw/gluetun@{{ docker_media_gluetun_container_hash }}
     cap_add:
       - net_admin
     devices:
@@ -35,7 +35,7 @@ services:
     sysctls:
       - net.ipv6.conf.all.disable_ipv6=0
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent
+    image: lscr.io/linuxserver/qbittorrent@{{ docker_media_qbittorrent_container_hash }}
     container_name: qbittorrent
     environment:
       - PUID={{ docker_uid }}
@@ -48,6 +48,11 @@ services:
     restart: unless-stopped
     labels: 
       - autoheal=true
+      - "homepage.group=Media"
+      - "homepage.name=qBittorrent"
+      - "homepage.icon=sh-qbittorrent"
+      - "homepage.href=http://{{ ansible_host }}:8080/"
+      - "homepage.description=Download torrents" 
     healthcheck:
       test: curl -fSs https://google.com || exit 1
       start_period: 15s
@@ -55,7 +60,7 @@ services:
       interval: 5s
       retries: 3
   sabnzbd:
-    image: lscr.io/linuxserver/sabnzbd:latest
+    image: lscr.io/linuxserver/sabnzbd@{{ docker_media_sabnzbd_container_hash }}
     container_name: sabnzbd
     networks:
       - default
@@ -71,6 +76,11 @@ services:
     restart: unless-stopped
     labels: 
       - autoheal=true
+      - "homepage.group=Media"
+      - "homepage.name=SABnzbd"
+      - "homepage.icon=sh-sabnzbd"
+      - "homepage.href=http://{{ ansible_host }}:8081/"
+      - "homepage.description=Download NZB files" 
     healthcheck:
       test: curl -fSs https://google.com || exit 1
       start_period: 15s
@@ -79,7 +89,7 @@ services:
       retries: 3
   prowlarr: #index aggregator
     container_name: prowlarr
-    image: linuxserver/prowlarr:nightly
+    image: linuxserver/prowlarr@{{ docker_media_prowlarr_container_hash }}
     networks:
       - default
     environment:
@@ -92,6 +102,11 @@ services:
       - 9696:9696 
     labels: 
       - autoheal=true
+      - "homepage.group=Media"
+      - "homepage.name=Prowlarr"
+      - "homepage.icon=sh-prowlarr"
+      - "homepage.href=http://{{ ansible_host }}:9696/"
+      - "homepage.description=Index aggregator" 
     healthcheck:
       test: curl -fSs http://127.0.0.1:9696 > /dev/null || exit 1
       start_period: 20s
@@ -104,7 +119,7 @@ services:
         condition: service_healthy
   sonarr:
       container_name: sonarr
-      image: linuxserver/sonarr:latest
+      image: linuxserver/sonarr@{{ docker_media_sonarr_container_hash }}
       restart: 'unless-stopped'
       environment:
         - PUID={{ docker_uid }}
@@ -116,6 +131,11 @@ services:
         - {{ docker_media_staging_path }}:/downloads
       labels: 
         - autoheal=true
+        - "homepage.group=Media"
+        - "homepage.name=Sonarr"
+        - "homepage.icon=sh-sonarr"
+        - "homepage.href=http://{{ ansible_host }}:8989/"
+        - "homepage.description=Find new TV shows" 
       healthcheck:
         test: curl -fSs http://127.0.0.1:8989 || exit 1
         start_period: 20s
@@ -131,7 +151,7 @@ services:
           condition: service_healthy
   radarr:
     container_name: radarr
-    image: linuxserver/radarr:nightly
+    image: linuxserver/radarr@{{ docker_media_radarr_container_hash }}
     restart: unless-stopped
     environment:
       - PUID={{ docker_uid }}
@@ -145,6 +165,11 @@ services:
       - 7878:7878
     labels: 
       - autoheal=true
+      - "homepage.group=Media"
+      - "homepage.name=Radarr"
+      - "homepage.icon=sh-radarr"
+      - "homepage.href=http://{{ ansible_host }}:7878/"
+      - "homepage.description=Find new movies" 
     healthcheck:
       test: curl -fSs http://127.0.0.1:7878 > /dev/null || exit 1
       start_period: 20s
@@ -158,7 +183,7 @@ services:
         condition: service_healthy
   lidarr:
     container_name: lidarr
-    image: linuxserver/lidarr:nightly
+    image: linuxserver/lidarr@{{ docker_media_lidarr_container_hash }}
     environment:
       - PUID={{ docker_uid }}
       - PGID={{ docker_gid }}
@@ -172,6 +197,11 @@ services:
     restart: unless-stopped
     labels: 
       - autoheal=true
+      - "homepage.group=Media"
+      - "homepage.name=Lidarr"
+      - "homepage.icon=sh-lidarr"
+      - "homepage.href=http://{{ ansible_host }}:8686/"
+      - "homepage.description=Find new music" 
     healthcheck:
       test: curl -fSs http://127.0.0.1:8686 > /dev/null || exit 1
       start_period: 20s
@@ -181,9 +211,10 @@ services:
     depends_on:
       qbittorrent:
         condition: service_healthy
-  overseerr:
-    image: sctx/overseerr:latest
-    container_name: overseerr
+  seerr:
+    image: ghcr.io/seerr-team/seerr@{{ docker_media_seerr_container_hash }}
+    init: true
+    container_name: seerr
     environment:
       - LOG_LEVEL=info
       - TZ='EST5EDT'
@@ -191,33 +222,20 @@ services:
       - 5055:5055
     volumes:
       - {{ docker_media_docker_storage }}/overseerr:/app/config
+    labels:
+      - "homepage.group=Media"
+      - "homepage.name=Seerr"
+      - "homepage.icon=sh-overseerr"
+      - "homepage.href=http://{{ ansible_host }}:5055/"
+      - "homepage.description=Request new content"  
     restart: unless-stopped
-  readarr:
-    container_name: readarr
-    image: hotio/readarr:nightly    
-    ports:
-      - 8787:8787
-    environment:
-      - PUID={{ docker_uid }}
-      - PGID={{ docker_gid }}
-      - TZ='EST5EDT'
-    volumes:
-      - {{ docker_media_docker_storage }}/readarr:/config
-      - {{ docker_media_media_path }}:/media
-      - {{ docker_media_staging_path }}:/downloads
-    restart: unless-stopped
-    labels: 
-      - autoheal=true
     healthcheck:
-      test: curl -fSs http://127.0.0.1:8787 > /dev/null || exit 1
+      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
       start_period: 20s
-      interval: 5s
-      timeout: 5s
+      timeout: 3s
+      interval: 15s
       retries: 3
-    depends_on:
-      qbittorrent:
-        condition: service_healthy
-
+  
 
 networks:
   default:

@@ -13,16 +13,6 @@
 {% endfor %}
 {% endfor %}
 
-- Sailing:
-{% for service in vault_docker_utility_homepage_services_sailing %}
-    - {{ service.name }}:
-{% for k, v in service.items() %}
-{% if k != 'name' %}
-        {{ k }}: {{ v }}
-{% endif %}
-{% endfor %}
-{% endfor %}
-
 
 - Home:
 {% for service in vault_docker_utility_homepage_services_home %}

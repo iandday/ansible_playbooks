@@ -75,36 +75,6 @@
     - openvpn
     - certs
 
-- name: copy ssl cert
-  become: true
-  copy:
-    src: '{{ certificate }}' 
-    dest: '{{ docker_media_docker_storage }}/certs/{{ inventory_hostname }}.crt'
-    backup: true
-    owner: '{{ docker_uid }}'
-    group: '{{ docker_gid }}'
-    mode: 0700
-
-- name: copy SSL key
-  become: true
-  copy:
-    src: '{{ certificate_key }}' 
-    dest: '{{ docker_media_docker_storage }}/certs/{{ inventory_hostname }}.pem'
-    backup: true
-    owner: '{{ docker_uid }}'
-    group: '{{ docker_gid }}'
-    mode: 0700
-
-- name: copy CA cert
-  become: true
-  copy:
-    src: '{{ common_root_ca_cert }}' 
-    dest: '{{ docker_media_docker_storage }}/certs/ca.crt'
-    backup: true
-    owner: '{{ docker_uid }}'
-    group: '{{ docker_gid }}'
-    mode: 0700
-
 - name: copy openvpn config files
   become: true
   copy:
@@ -115,8 +85,6 @@
     mode: 0700
   with_items:
     - ca.crt
-    - vpn_user.crt
-    - vpn_user.key
     - vpn.conf
 
 - name: copy private key credential

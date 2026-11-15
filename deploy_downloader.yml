@@ -12,12 +12,8 @@
       tasks_from: create_kvm.yml
   - name: gather KVM facts
     gather_facts:
-  - name: create  cert
-    include_role:
-      name: common
-      tasks_from: create_certificate.yml
-      apply:
-        delegate_to: localhost
   roles:
-  - docker
+  #- docker
+  #- docker_hawser
+  #- docker_socket_proxy
   - docker_media
