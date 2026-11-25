@@ -58,7 +58,7 @@ services:
       - "traefik.enable=false"
   authentik_server:
     container_name: authentik_server
-    image: ghcr.io/goauthentik/server:2026.8.5
+    image: ghcr.io/goauthentik/server@{{ docker_utility_authentik_container_hash }}
     restart: unless-stopped
     command: server
     environment:
@@ -110,7 +110,7 @@ services:
       - authentik_redis
   authentik_worker:
     container_name: authentik_worker
-    image: ghcr.io/goauthentik/server:2026.8.5
+    image: ghcr.io/goauthentik/server@{{ docker_utility_authentik_container_hash }}
     restart: unless-stopped
     command: worker
     environment:
@@ -203,7 +203,7 @@ services:
       - traefik_proxy
   bitwarden:
     hostname: bitwarden
-    image: vaultwarden/server:{{ docker_utility_vault_warden_version }}
+    image: vaultwarden/server@{{ docker_utility_vaultwarden_container_hash }}
     container_name: bitwarden
     restart: always
     volumes:
@@ -228,6 +228,7 @@ services:
       - "traefik.http.routers.bitwarden-ui.rule=Host(`vault.{{ all_ext_domain }}`)"
       - "traefik.http.routers.bitwarden-ui.tls=true"
       - "traefik.http.routers.bitwarden-ui.tls.certresolver=route53"
+      
       - "traefik.http.routers.bitwarden-ui.tls.domains[0].main={{ all_ext_domain }}"
       - "traefik.http.routers.bitwarden-ui.tls.domains[0].sans=*.{{ all_ext_domain }}"
       - "traefik.http.routers.bitwarden-ui.service=bitwarden-ui"
