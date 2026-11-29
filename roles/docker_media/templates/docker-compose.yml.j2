@@ -43,7 +43,7 @@ services:
       - TZ='EST5EDT'
     volumes:
       - {{ docker_media_docker_storage }}/qbittorrent:/config
-      - {{ docker_media_staging_path }}:/downloads
+      - {{ docker_media_usenet_staging_path }}:/downloads
     network_mode: "service:gluetun"
     restart: unless-stopped
     labels: 
@@ -70,7 +70,7 @@ services:
       - TZ='EST5EDT'
     volumes:
       - {{ docker_media_docker_storage }}/sabnzbd:/config
-      - {{ docker_media_staging_path }}:/downloads
+      - {{ docker_media_usenet_staging_path }}:/downloads
     ports:
       - 8081:8081
     restart: unless-stopped
@@ -128,7 +128,7 @@ services:
       volumes:
         - {{ docker_media_docker_storage }}/sonarr:/config
         - {{ docker_media_media_path }}:/media
-        - {{ docker_media_staging_path }}:/downloads
+        - {{ docker_media_usenet_staging_path }}:/downloads
       labels: 
         - autoheal=true
         - "homepage.group=Media"
@@ -160,7 +160,7 @@ services:
     volumes:
       - {{ docker_media_docker_storage }}/radarr:/config
       - {{ docker_media_media_path }}:/media
-      - {{ docker_media_staging_path }}:/downloads
+      - {{ docker_media_usenet_staging_path }}:/downloads
     ports:
       - 7878:7878
     labels: 
@@ -191,7 +191,7 @@ services:
     volumes:
       - {{ docker_media_docker_storage }}/lidarr:/config
       - {{ docker_media_media_path }}:/media
-      - {{ docker_media_staging_path }}:/downloads
+      - {{ docker_media_usenet_staging_path }}:/downloads
     ports:
       - 8686:8686
     restart: unless-stopped

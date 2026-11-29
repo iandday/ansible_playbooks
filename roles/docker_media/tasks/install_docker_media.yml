@@ -3,7 +3,11 @@
 # roles/docker_media/tasks/main.yml
 #
 
-# configure for remote portainer access
+- name: install nfs-common 
+  become: true
+  apt:
+    name: nfs-common
+    state: present
 
 - name: create docker.service.d directory
   become: true
@@ -102,24 +106,9 @@
     path: '{{ item }}'
     state: directory
     owner: '{{ docker_uid }}'
-    group: '{{ docker_gid }}'
-    mode: 0700
   with_items:
-    - '{{ docker_media_staging_path }}'
+    - '{{ docker_media_usenet_staging_path }}'
     - '{{ docker_media_media_path }}'
-
-- name: mount staging
-  include_role:
-    name: common
-    tasks_from: mount_share
-  vars:
-    mount_src: '{{ docker_media_nas_staging }}' 
-    mount_dest: '{{ docker_media_staging_path }}'
-    mount_username: '{{ docker_media_service_account }}'
-    mount_password: '{{ docker_media_service_password }}'
-    mount_uid: '{{ docker_uid }}'
-    mount_gid: '{{ docker_gid }}'
-    mount_options: ',file_mode=0700,dir_mode=0700,nounix'
 
 - name: mount media
   include_role:
@@ -134,3 +123,13 @@
     mount_gid: '{{ docker_gid }}'
     mount_options: ',file_mode=0700,dir_mode=0700,nounix'
     
+- name: Mount download shares
+  become: true
+  ansible.posix.mount:
+    src: "{{ vault_truenas_ip }}:{{ item.export }}"
+    path: "{{ item.mount_path }}"
+    fstype: nfs4
+    opts: "defaults,_netdev"
+    state: mounted
+  loop:
+    - {export: '/mnt/tank/usenet_downloads', mount_path: '{{ docker_media_usenet_staging_path }}' }

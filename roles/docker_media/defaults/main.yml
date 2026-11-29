@@ -8,22 +8,27 @@ docker_media_required_vars:
   - docker_gid
   - docker_media_openvpn_passwd
   - docker_media_lan_cidr
-  - docker_media_nas_staging
-  - docker_media_staging_path
-  - docker_media_nas_staging
   - docker_media_service_account
   - docker_media_service_password
   - docker_media_nas_media
   - docker_media_media_path
-  -  docker_compose_dirs
+  - docker_compose_dirs
 docker_media_docker_network_name: media
 docker_media_docker_storage: '{{ all_docker_storage }}'
 docker_media_docker_builds: '{{ all_docker_builds }}'
+docker_media_usenet_staging_path: '/mnt/usenet_staging'
 docker_media_gluetun_container_hash: "sha256:cbafe0945d0fe5a3c55ca64d43a85c5db270458f4c645ee65797b527f6f57a64"
-docker_media_qbittorrent_container_hash: "sha256:3d4c4545d51a690a0df15a2ff99038823a88a9822df8e794526447b9afbd7384"
-docker_media_sabnzbd_container_hash: "sha256:b356d0a9b22db584e9005364ec4e752dfc081ce501b7145e9a5c0bb38e4d1ba4"
-docker_media_prowlarr_container_hash: "sha256:6660787a99b2e58203539583663c973b48979fc00ff2cb78dc0ea17429e1f6ef"
-docker_media_sonarr_container_hash: "sha256:c7d1df25e428da6c9ace05daea0d34e59522978a3843ea1944812f855af4086c"
-docker_media_radarr_container_hash: "sha256:51a9ac2a9eb47afc833541e5fd6c11b86eb9f810694c22fa2429e3078e9194b2"
-docker_media_lidarr_container_hash: "sha256:d8549ff9ea29b4015c32257360652c1000c31ea471a2b3f0835ae77292faf35b"
+# https://hub.docker.com/r/linuxserver/qbittorrent/tags
+docker_media_qbittorrent_container_hash: "sha256:a8083a3337a175e84374e3c8cf34ab76566c54502a2e8580e53b6deaa5b2f619"
+# https://hub.docker.com/r/linuxserver/sabnzbd/tags
+docker_media_sabnzbd_container_hash: "sha256:cc7abeeafa20dfba0637d30c60bc70b79656e427c60681cb411fd7b211a39435"
+# https://hub.docker.com/r/linuxserver/prowlarr/tags
+docker_media_prowlarr_container_hash: "sha256:2806c9b763810589c42157730d547c293639e55c7610e9f5069314854639ec48"
+# https://hub.docker.com/r/linuxserver/sonarr/tags
+docker_media_sonarr_container_hash: "sha256:5c943771636f8f13b833efc0eae81b9373737435a262503a29157842c052ed0b"
+# https://hub.docker.com/r/linuxserver/radarr/tags
+docker_media_radarr_container_hash: "sha256:044788f5508b7f67a3e0368cdd142c77c4d4cd5aec2efaba53e1a68b6b6231e7"
+# https://hub.docker.com/r/linuxserver/lidarr/tags
+docker_media_lidarr_container_hash: "sha256:c4285344c994b34e1ae7db8d57c1702dcfe88b8e10c98a0cdf0f74aba8b58b9c"
+# https://hub.docker.com/r/seerr/seerr/tags
 docker_media_seerr_container_hash: "sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2"
