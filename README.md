@@ -57,6 +57,16 @@ Clone Ubuntu 20.04 LXC KVM template, install docker with remote portainer suppor
 - Radarr
 - Overseerr
 
+
+### deploy_ai.yml
+
+## Exposed Ports
+
+- 8880: OpenAI-compatible Kokoro-FastAPI endpoint for OpenWebUI and other clients
+- 10203: Wyoming protocol for kokoro TTS
+- 10303: Wyoming protocol for Parakeet STT
+- 10313: OpenAI protocol for Parakeet STT
+  
 ## KVMTemplate Creation
 
 adapted from https://austinsnerdythings.com/2021/08/30/how-to-create-a-proxmox-ubuntu-cloud-init-image/

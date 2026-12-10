@@ -3,7 +3,7 @@
 # roles/docker_ollama/tasks/main.yml
 #
 
-- name: create compose directory
+- name: create compose directories
   become: true
   file:
     path: "{{ item }}"
@@ -13,20 +13,43 @@
     mode: 0700
   loop:
     - "{{ docker_ollama_compose_dir }}"
+    - "{{ docker_ollama_ha_voice_rocm_repo_dir }}"
     - "{{ docker_ollama_open_webui_cert_dir }}"
     - "{{ docker_ollama_open_webui_nginx_conf_dir }}"
     - "{{ docker_ollama_litellm_config_dir }}"
 
-- name: create open webui data directories
+- name: check if docker user exists
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ docker_uid }}"
+
+- name: clone ha-voice-rocm repository
+  become: true
+  become_user: "{{ ansible_facts.getent_passwd.keys() | first }}"
+  ansible.builtin.git:
+    repo: 'https://github.com/ndom91/ha-voice-rocm.git'
+    dest: "{{ docker_ollama_ha_voice_rocm_repo_dir }}"
+    version: '{{ docker_ollama_ha_voice_rocm_commit_hash }}'
+
+- name: clone wyoming-whisper-rocm repository
+  become: true
+  become_user: "{{ ansible_facts.getent_passwd.keys() | first }}"
+  ansible.builtin.git:
+    repo: 'https://github.com/Teejer/wyoming-whisper-rocm.git'
+    dest: "{{ docker_ollama_wyoming_whisper_rocm_repo_dir }}"
+    version: '{{ docker_ollama_wyoming_whisper_rocm_commit_hash }}'
+
+- name: create data directories
   become: true
   file:
-    path: "{{ docker_ollama_open_webui_data_dir }}"
+    path: "{{ item }}"
     state: directory
     owner: "{{ docker_uid }}"
     group: "{{ docker_gid }}"
     mode: 0700
-  loop: 
+  loop:
     - "{{ docker_ollama_open_webui_data_dir }}"
+
 
 - name: copy docker files
   become: true

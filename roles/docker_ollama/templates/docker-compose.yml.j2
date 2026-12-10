@@ -18,8 +18,8 @@ services:
       - OLLAMA_HOST=0.0.0.0:11434
       - OLLAMA_CONTEXT_LENGTH=65536
       - OLLAMA_FLASH_ATTENTION=1
-      - OLLAMA_MAX_LOADED_MODELS=1
-      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_MAX_LOADED_MODELS=3
+      - OLLAMA_NUM_PARALLEL=2
       - OLLAMA_KEEP_ALIVE=30m
       - OLLAMA_KV_CACHE_TYPE=q8_0
     healthcheck:
@@ -117,6 +117,8 @@ services:
     command: ["--config", "/app/config/config.yaml"]
     volumes:
       - {{ docker_ollama_litellm_config_dir }}:/app/config
+    expose:
+      - "4000"
     environment:
       - LITELLM_MASTER_KEY={{ vault_docker_litellm_master_key }}
       - LITELLM_REQUEST_TIMEOUT=1800
@@ -124,8 +126,21 @@ services:
       - DATABASE_URL=postgresql://{{ docker_ollama_litellm_db_user }}:{{ vault_docker_litellm_db_password }}@db:5432/{{ docker_ollama_litellm_db_name }}
       - STORE_MODEL_IN_DB=False
       - OLLAMA_API_BASE=http://ollama:11434
-    expose:
-      - "4000"
+      - PROXY_BASE_URL=https://{{ docker_ollama_litellm_server_name }}
+      - GENERIC_CLIENT_ID={{ vault_docker_ollama_littllem_client_id }}
+      - GENERIC_CLIENT_SECRET={{ vault_docker_ollama_littllem_client_secret }}
+      - GENERIC_AUTHORIZATION_ENDPOINT={{ vault_docker_ollama_littllem_authorization_endpoint }}
+      - GENERIC_TOKEN_ENDPOINT={{ vault_docker_ollama_littllem_token_endpoint }}
+      - GENERIC_INCLUDE_TOKEN_CLAIMS=true
+      - GENERIC_USERINFO_ENDPOINT={{ vault_docker_ollama_littllem_userinfo_endpoint }}
+      - GENERIC_USER_ROLE_ATTRIBUTE=litellm_role
+      - GENERIC_SCOPE=openid profile email litellm_role
+    labels:
+      - "homepage.group=Services"
+      - "homepage.name=LiteLLM"
+      - "homepage.icon=sh-litellm"
+      - "homepage.href=https://{{ docker_ollama_litellm_server_name }}/ui/"
+      - "homepage.description=LLM Proxy"  
     healthcheck:
       test: ["CMD-SHELL", "python -c 'import urllib.request as u; u.urlopen(\"http://localhost:4000/health/liveliness\", timeout=5)' 2>/dev/null || python3 -c 'import urllib.request as u; u.urlopen(\"http://localhost:4000/health/liveliness\", timeout=5)' 2>/dev/null || exit 1"]
       interval: 30s
@@ -161,6 +176,98 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
-  
-
-  
+  whisper-gpu:
+    build:
+      context: {{ docker_ollama_wyoming_whisper_rocm_repo_dir }}
+      dockerfile: Dockerfile
+    image: wyoming-whisper-rocm:latest
+    container_name: whisper-gpu
+    ports:
+      - "10300:10300"
+    devices:
+      - /dev/kfd
+      - /dev/dri
+    group_add:
+      - video  
+    mem_limit: 8g
+    cpus: "12"
+    environment:
+      - WYO_WHISPER_URI=tcp://0.0.0.0:10300
+      - WYO_WHISPER_MODEL=small.en
+      - WYO_WHISPER_LANGUAGE=en
+      - WYO_WHISPER_DEVICE=cuda        
+      - WYO_WHISPER_COMPUTE_TYPE=float16
+      - WYO_WHISPER_BEAM_SIZE=1
+      # Optional name biasing: feeds entity/area names from HA into the prompt
+      # so "Ecobee" stops transcribing as "incubi". Needs a long-lived token.
+      # If HA serves TLS on 8123, use its real hostname (https://ha.example.com:8123/api);
+      # plain http to a TLS port fails opaquely ("Server disconnected"), and an
+      # IP-based https URL fails the cert's DNS-only SAN.
+      # - WYO_WHISPER_HASS_TOKEN_FILE=/run/secrets/hass_token
+      # - WYO_WHISPER_HASS_API=http://127.0.0.1:8123/api
+    volumes:
+      - {{ docker_ollama_docker_storage }}/whisper-gpu-data:/data
+    restart: unless-stopped
+  wyoming-kokoro-tts:
+    build:
+      context: {{ docker_ollama_ha_voice_rocm_repo_dir }}/kokoro
+      dockerfile: Dockerfile
+    container_name: wyoming-kokoro-tts-rocm
+    restart: unless-stopped
+    volumes:
+      - {{ docker_ollama_docker_storage }}/kokoro-data:/data
+    environment:
+      - KOKORO_API_URL=http://kokoro-fastapi-rocm:8880/v1
+      - KOKORO_VOICE=af_bella
+      - KOKORO_SPEED=1.0
+      - KOKORO_TIMEOUT=30
+      - KOKORO_DEBUG=false
+    ports:
+      - "10203:10203" # Port for Wyoming protocol
+    depends_on:
+      kokoro-fastapi-rocm:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import socket; s=socket.socket(); s.connect(('localhost',10203)); s.close()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+  kokoro-fastapi-rocm:
+    image: ghcr.io/remsky/kokoro-fastapi-rocm:latest
+    build:
+      context: https://github.com/remsky/Kokoro-FastAPI.git#master
+      dockerfile: docker/rocm/Dockerfile
+      cache_from:
+        - ghcr.io/remsky/kokoro-fastapi-cache:rocm-amd64
+    container_name: kokoro-fastapi-rocm
+    restart: unless-stopped
+    devices:
+      - /dev/kfd:/dev/kfd
+      - /dev/dri:/dev/dri
+    security_opt:
+      - seccomp:unconfined
+    group_add:
+      - video
+      - render
+    environment:
+      - HIP_VISIBLE_DEVICES=0
+      - ROCR_VISIBLE_DEVICES=0
+      - GPU_DEVICE_ORDINAL=0
+      - USE_GPU=true
+      - DOWNLOAD_MODEL=true
+      - TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1
+      - MIOPEN_USER_DB_PATH=/root/.config/miopen
+      - MIOPEN_CUSTOM_CACHE_DIR=/root/.cache/miopen
+      - MIOPEN_FIND_MODE=2
+    ports:
+      - "{{ docker_ollama_kokoro_fastapi_port}}:8880" # OpenAI-compatible Kokoro-FastAPI endpoint for OpenWebUI and other clients
+    volumes:
+      - {{ docker_ollama_docker_storage }}/kokoro-fastapi-data-config:/root/.config/miopen
+      - {{ docker_ollama_docker_storage }}/kokoro-fastapi-data-cache:/root/.cache/miopen
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8880/v1/models', timeout=5).read()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 180s

@@ -4,43 +4,59 @@ litellm_settings:
   request_timeout: 240
   num_retries: 2
   drop_params: true
+  modify_params: true
   ssl_verify: "{{ docker_ollama_open_webui_cert_dir }}/{{ docker_ollama_open_webui_ssl_cert_ca_file_name }}"
+general_settings:
+  auto_redirect_ui_login_to_sso: true
 model_list:
-  # 1. Coding assistant profile (agentic tools, diffs, multi-file edits)
-  - model_name: qwen3-27b-coder
+  - model_name: qwen3-27b-coder-deep
     litellm_params:
       model: ollama_chat/qwen3.8:27b
-      api_base: http://ollama:11434
-      temperature: 0.15            # Low temp keeps syntax, diffs, and tool JSON deterministic
-      top_p: 0.9
-      num_ctx: 131072              # Matches other aliases to prevent Ollama KV cache reloads
-      max_tokens: 16384            # Enough headroom for thinking + full file rewrites
-      repeat_penalty: 1.0          # 1.0 prevents corrupting repetitive code syntax or boilerplate
-      keep_alive: "30m"            # Longer retention for active coding sessions
-      reasoning_effort: "high"     # Deep planning before writing code or calling tools
-
-  # 2. Default balanced profile (general reasoning & chat)
-  - model_name: qwen3-27b
-    litellm_params:
-      model: ollama_chat/qwen3.8:27b
-      api_base: http://ollama:11434
+      api_base: http://localhost:8000/v1
+      api_key: "sk-no-key-required"
+      reasoning_effort: "xhigh"
       temperature: 0.6
       top_p: 0.95
-      num_ctx: 131072
-      max_tokens: 16384
-      repeat_penalty: 1.05
-      keep_alive: "30m"
+      extra_body:
+        top_k: 20
+        chat_template_kwargs:
+          enable_thinking: true
+          preserve_thinking: true
+  - model_name: qwen3-27b-agent
+    litellm_params:
+      model: ollama_chat/qwen3.8:27b
+      api_base: http://localhost:8000/v1
+      api_key: "sk-no-key-required"
       reasoning_effort: "medium"
-
-  # 3. Fast autocomplete / quick Q&A alias (no thinking overhead)
+      temperature: 0.6
+      top_p: 0.95
+      extra_body:
+        top_k: 20
+        chat_template_kwargs:
+          enable_thinking: true
+          preserve_thinking: true
+  - model_name: qwen3-27b-chat
+    litellm_params:
+      model: ollama_chat/qwen3.8:27b
+      api_base: http://localhost:8000/v1
+      api_key: "sk-no-key-required"
+      reasoning_effort: "medium"
+      temperature: 0.6
+      top_p: 0.95
+      extra_body:
+        top_k: 20
+        chat_template_kwargs:
+          enable_thinking: true
+          preserve_thinking: false
   - model_name: qwen3-27b-fast
     litellm_params:
       model: ollama_chat/qwen3.8:27b
-      api_base: http://ollama:11434
-      temperature: 0.1
-      top_p: 0.9
-      num_ctx: 131072              # Kept at 131072 so switching from coder -> fast is instant
-      max_tokens: 2048
-      repeat_penalty: 1.0
-      keep_alive: "30m"
-      reasoning_effort: "none"
+      api_base: http://localhost:8000/v1
+      api_key: "sk-no-key-required"
+      temperature: 0.2
+      top_p: 0.8
+      presence_penalty: 1.0
+      extra_body:
+        top_k: 20
+        chat_template_kwargs:
+          enable_thinking: false

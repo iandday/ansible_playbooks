@@ -15,6 +15,8 @@ docker_ollama_open_webui_server_name: "chat.{{ all_ext_domain }}"
 docker_ollama_litellm_server_name: "litellm.{{ all_ext_domain }}"
 docker_ollama_litellm_config_dir: "{{ docker_ollama_compose_dir }}/litellm_config"
 docker_ollama_compose_dir: "{{ docker_ollama_docker_builds }}/ollama"
+docker_ollama_ha_voice_rocm_repo_dir: "{{ docker_ollama_compose_dir }}/ha-voice-rocm"
+docker_ollama_wyoming_whisper_rocm_repo_dir: "{{ docker_ollama_compose_dir }}/wyoming-whisper-rocm"
 docker_ollama_open_webui_nginx_conf_dir: "{{ docker_ollama_compose_dir }}/open_webui_nginx_conf"
 docker_ollama_open_webui_cert_dir: "{{ docker_ollama_compose_dir }}/open_webui_certs"
 
@@ -29,3 +31,9 @@ docker_ollama_open_webui_ssl_cert_ca_file_name: "nginx-ca.crt"
 
 docker_ollama_litellm_db_user: "litellm"
 docker_ollama_litellm_db_name: "litellm"
+
+docker_ollama_ha_voice_rocm_commit_hash: "f7ebd7a014a7cfbc37c082f85732581249e83c28"
+docker_ollama_wyoming_whisper_rocm_commit_hash: "63331517732243968fdb20eda6f56df096d60ce1"  # https://github.com/Teejer/wyoming-whisper-rocm/commits/main/
+docker_ollama_parakeet_debug: "false"
+docker_ollama_parakeet_model: "nvidia/parakeet-tdt-0.6b-v3"
+docker_ollama_kokoro_fastapi_port: "8880"
