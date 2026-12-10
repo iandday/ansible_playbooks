@@ -27,5 +27,7 @@ docker_utility_required_vars:
 docker_utility_docker_builds: "{{ all_docker_builds }}"
 docker_utility_docker_storage: "{{ all_docker_storage }}"
 docker_utility_homepage_container_hash: "sha256:19c5c09184458a41b7b5915e71463a39f36cd33540f41bdbed008791b8182d5f"
+#https://hub.docker.com/r/authentik/server/tags
 docker_utility_authentik_container_hash: "sha256:1675a017c46ba7f4f15333aeafeeb64538c581673bcbcd36af872cdf7de4e7f7" #2026.8.7
+#https://hub.docker.com/r/vaultwarden/server/tags
 docker_utility_vaultwarden_container_hash: "sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f" #1.37.5
